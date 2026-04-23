@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记忆系统分层架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+    min-height: 100vh;
+    padding: 40px 20px;
+    color: #fff;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #f97316, #ec4899, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p { color: rgba(255,255,255,0.4); font-size: 14px; }
+
+  .arch {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+
+  /* Agent Layer */
+  .agent-block {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.15));
+    border: 1px solid rgba(139,92,246,0.4);
+    border-radius: 16px;
+    padding: 22px 28px;
+  }
+  .agent-block .layer-name {
+    font-size: 13px;
+    color: #a78bfa;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .agent-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .action-chip {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip-passive { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: #93c5fd; }
+  .chip-search  { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); color: #6ee7b7; }
+  .chip-write   { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fcd34d; }
+
+  .down-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 6px 0;
+    gap: 0;
+  }
+  .down-arrow .line {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.08));
+  }
+  .down-arrow .tip {
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 10px solid rgba(255,255,255,0.2);
+  }
+
+  /* Working Memory */
+  .working-block {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(5,150,105,0.08));
+    border: 1px solid rgba(16,185,129,0.35);
+    border-radius: 16px;
+    padding: 22px 28px;
+  }
+  .working-block .layer-name { font-size: 13px; color: #34d399; font-weight: 600; letter-spacing: 1px; margin-bottom: 14px; }
+  .wm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .wm-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+  }
+  .meta-memory {
+    margin-top: 12px;
+    padding: 10px 16px;
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 10px;
+    font-size: 13px;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Long-term Memory */
+  .longterm-block {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(245,101,101,0.1), rgba(239,68,68,0.07));
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 16px;
+    padding: 22px 28px;
+  }
+  .longterm-block .layer-name { font-size: 13px; color: #f87171; font-weight: 600; letter-spacing: 1px; margin-bottom: 14px; }
+  .lt-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .lt-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    text-align: center;
+    line-height: 1.4;
+  }
+  .lt-item .icon { font-size: 18px; margin-bottom: 4px; }
+
+  .footer { text-align: center; margin-top: 36px; color: rgba(255,255,255,0.2); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>记忆系统分层架构</h1>
+  <p>从 Agent 到 Long-term Memory Storage 的三层结构</p>
+</div>
+
+<div class="arch">
+
+  <!-- Agent Layer -->
+  <div class="agent-block">
+    <div class="layer-name">AGENT LAYER · 智能体层</div>
+    <div class="agent-actions">
+      <div class="action-chip chip-passive">📥 被动接收 — 检索结果自动注入</div>
+      <div class="action-chip chip-search">🔍 主动搜索 — search_memory</div>
+      <div class="action-chip chip-write">✏️ 主动写入 — update_memory</div>
+    </div>
+  </div>
+
+  <div class="down-arrow"><div class="line"></div><div class="tip"></div></div>
+
+  <!-- Working Memory -->
+  <div class="working-block">
+    <div class="layer-name">WORKING MEMORY · 工作记忆</div>
+    <div class="wm-grid">
+      <div class="wm-item">💬 聊天记录</div>
+      <div class="wm-item">📝 总结摘要</div>
+      <div class="wm-item">⭐ 重要信息</div>
+      <div class="wm-item">✅ 正负清单</div>
+      <div class="wm-item">📋 记忆列表</div>
+      <div class="wm-item">🎯 任务记录</div>
+    </div>
+    <div class="meta-memory">
+      🧠 <strong>元记忆系统（Meta Memory）</strong>：生成 → 整理 → 检索 → 反思（Reflection），驱动自我优化
+    </div>
+  </div>
+
+  <div class="down-arrow"><div class="line"></div><div class="tip"></div></div>
+
+  <!-- Long-term Memory -->
+  <div class="longterm-block">
+    <div class="layer-name">LONG-TERM MEMORY STORAGE · 长期记忆存储</div>
+    <div class="lt-grid">
+      <div class="lt-item"><div class="icon">🗄️</div>向量数据库<br><small style="color:rgba(255,255,255,0.35)">Vector DB</small></div>
+      <div class="lt-item"><div class="icon">🕸️</div>记忆网络<br><small style="color:rgba(255,255,255,0.35)">Memory Network</small></div>
+      <div class="lt-item"><div class="icon">🔑</div>关键词索引<br><small style="color:rgba(255,255,255,0.35)">Keyword Index</small></div>
+      <div class="lt-item"><div class="icon">🌲</div>主题树<br><small style="color:rgba(255,255,255,0.35)">Topic Tree</small></div>
+      <div class="lt-item"><div class="icon">⭐</div>质量评分<br><small style="color:rgba(255,255,255,0.35)">Quality Score</small></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Generated by 小D · DataClaw</div>
+</body>
+</html>
